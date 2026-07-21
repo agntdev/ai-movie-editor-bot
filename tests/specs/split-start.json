@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Split Video",
+    "steps": [
+      {
+        "expect": [
+          {
+            "method": "sendMessage",
+            "payload": {
+              "text": "Prompts user to specify the number of parts to split the video into"
+            }
+          }
+        ],
+        "send": {
+          "callback": "split:start"
+        }
+      }
+    ]
+  }
+]
