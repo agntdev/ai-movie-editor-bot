@@ -1,19 +1,65 @@
 [
   {
-    "name": "Edit Video",
+    "name": "edit flow: upload video then change resolution",
     "steps": [
       {
+        "send": { "callback": "upload:start" },
         "expect": [
-          {
-            "method": "sendMessage",
-            "payload": {
-              "text": "Opens the global editing options menu"
+          { "method": "sendMessage", "payload": { "text": "Send me a video file to get started." } }
+        ]
+      },
+      {
+        "send": {
+          "update": {
+            "update_id": 40,
+            "message": {
+              "message_id": 40,
+              "date": 0,
+              "chat": { "id": 1, "type": "private" },
+              "from": { "id": 1, "is_bot": false, "first_name": "Test" },
+              "video": {
+                "file_id": "vid_edit1",
+                "file_unique_id": "uid_edit1",
+                "file_size": 31457280,
+                "width": 1920,
+                "height": 1080,
+                "duration": 90
+              }
             }
           }
-        ],
-        "send": {
-          "callback": "edit:start"
-        }
+        },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Got it — 30.0 MB received.\n\nPick an output resolution:" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:res:720p" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Resolution set to 720p.\n\nHow many parts should I split the video into?" } }
+        ]
+      },
+      {
+        "send": { "callback": "edit:start" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Current resolution: 720p\n\nPick a new resolution:" } }
+        ]
+      },
+      {
+        "send": { "callback": "edit:res:480p" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Resolution updated to 480p." } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "edit flow: no video uploaded shows empty state",
+    "steps": [
+      {
+        "send": { "callback": "edit:start" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "No video uploaded yet. Tap Upload Video to start." } }
+        ]
       }
     ]
   }
