@@ -1,19 +1,166 @@
 [
   {
-    "name": "Upload Video",
+    "name": "upload flow: video → resolution → split → confirm → download",
     "steps": [
       {
+        "send": { "callback": "upload:start" },
         "expect": [
-          {
-            "method": "sendMessage",
-            "payload": {
-              "text": "Initiates the video upload process"
+          { "method": "sendMessage", "payload": { "text": "Send me a video file to get started." } }
+        ]
+      },
+      {
+        "send": {
+          "update": {
+            "update_id": 10,
+            "message": {
+              "message_id": 10,
+              "date": 0,
+              "chat": { "id": 1, "type": "private" },
+              "from": { "id": 1, "is_bot": false, "first_name": "Test" },
+              "video": {
+                "file_id": "vid_abc123",
+                "file_unique_id": "uid_abc123",
+                "file_size": 52428800,
+                "width": 1920,
+                "height": 1080,
+                "duration": 120
+              }
             }
           }
-        ],
+        },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Got it — 50.0 MB received.\n\nPick an output resolution:" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:res:1080p" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Resolution set to 1080p.\n\nHow many parts should I split the video into?" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:split:3" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Ready to process:\n\nResolution: 1080p\nParts: 3\n\nConfirm to start processing." } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:confirm" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Video processed and split successfully!" } }
+        ]
+      },
+      {
+        "send": { "callback": "download:start" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Your video is ready!\n\nResolution: 1080p\nParts: 3\n\nTap a button to download:" } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "upload flow: 720p resolution path",
+    "steps": [
+      {
+        "send": { "callback": "upload:start" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Send me a video file to get started." } }
+        ]
+      },
+      {
         "send": {
-          "callback": "upload:start"
-        }
+          "update": {
+            "update_id": 20,
+            "message": {
+              "message_id": 20,
+              "date": 0,
+              "chat": { "id": 1, "type": "private" },
+              "from": { "id": 1, "is_bot": false, "first_name": "Test" },
+              "video": {
+                "file_id": "vid_def456",
+                "file_unique_id": "uid_def456",
+                "file_size": 10485760,
+                "width": 1280,
+                "height": 720,
+                "duration": 60
+              }
+            }
+          }
+        },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Got it — 10.0 MB received.\n\nPick an output resolution:" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:res:720p" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Resolution set to 720p.\n\nHow many parts should I split the video into?" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:split:2" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Ready to process:\n\nResolution: 720p\nParts: 2\n\nConfirm to start processing." } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:confirm" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Video processed and split successfully!" } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "upload flow: 480p resolution path",
+    "steps": [
+      {
+        "send": { "callback": "upload:start" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Send me a video file to get started." } }
+        ]
+      },
+      {
+        "send": {
+          "update": {
+            "update_id": 30,
+            "message": {
+              "message_id": 30,
+              "date": 0,
+              "chat": { "id": 1, "type": "private" },
+              "from": { "id": 1, "is_bot": false, "first_name": "Test" },
+              "video": {
+                "file_id": "vid_ghi789",
+                "file_unique_id": "uid_ghi789",
+                "file_size": 2097152,
+                "width": 640,
+                "height": 480,
+                "duration": 30
+              }
+            }
+          }
+        },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Got it — 2.0 MB received.\n\nPick an output resolution:" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:res:480p" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Resolution set to 480p.\n\nHow many parts should I split the video into?" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:split:4" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Ready to process:\n\nResolution: 480p\nParts: 4\n\nConfirm to start processing." } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:confirm" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Video processed and split successfully!" } }
+        ]
       }
     ]
   }

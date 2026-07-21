@@ -1,17 +1,51 @@
 import { Composer } from "grammy";
+import type { Ctx } from "../bot.js";
+import {
+  registerMainMenuItem,
+  inlineButton,
+  inlineKeyboard,
+} from "../toolkit/index.js";
 
-// SCAFFOLD — generated from the bot blueprint BEFORE the agent runs.
-// Keep a LIVE registration (.command / .callbackQuery / …) so this feature is
-// never an empty stub. Replace the reply body with real logic + copy; if you
-// change the user-facing text, update tests/specs to match EXACTLY.
-// Do NOT rewrite src/bot.ts — buildBot() already auto-loads this module.
-// Menu: wire this into /start via registerMainMenuItem({ label: "Edit Video", data: "edit:start" }) if the toolkit exposes it.
+registerMainMenuItem({ label: "Edit Video", data: "edit:start", order: 20 });
 
-const composer = new Composer();
+const composer = new Composer<Ctx>();
 
 composer.callbackQuery("edit:start", async (ctx) => {
   await ctx.answerCallbackQuery();
-  await ctx.reply("Opens the global editing options menu");
+  if (!ctx.session.videoFileId) {
+    await ctx.reply("No video uploaded yet. Tap Upload Video to start.", {
+      reply_markup: inlineKeyboard([
+        [inlineButton("Upload Video", "upload:start")],
+        [inlineButton("Back to menu", "menu:main")],
+      ]),
+    });
+    return;
+  }
+  ctx.session.step = "selecting_resolution";
+  await ctx.reply(
+    `Current resolution: ${ctx.session.resolution ?? "1080p"}\n\nPick a new resolution:`,
+    {
+      reply_markup: inlineKeyboard([
+        [inlineButton("1080p", "edit:res:1080p")],
+        [inlineButton("720p", "edit:res:720p")],
+        [inlineButton("480p", "edit:res:480p")],
+        [inlineButton("Back to menu", "menu:main")],
+      ]),
+    },
+  );
+});
+
+composer.callbackQuery(/^edit:res:(.+)$/, async (ctx) => {
+  await ctx.answerCallbackQuery();
+  if (ctx.session.step !== "selecting_resolution") return;
+  const res = ctx.match![1];
+  ctx.session.resolution = res;
+  ctx.session.step = "idle";
+  await ctx.reply(`Resolution updated to ${res}.`, {
+    reply_markup: inlineKeyboard([
+      [inlineButton("Back to menu", "menu:main")],
+    ]),
+  });
 });
 
 export default composer;

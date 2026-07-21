@@ -1,19 +1,71 @@
 [
   {
-    "name": "Split Video",
+    "name": "split flow: upload video then split and confirm",
     "steps": [
       {
+        "send": { "callback": "upload:start" },
         "expect": [
-          {
-            "method": "sendMessage",
-            "payload": {
-              "text": "Prompts user to specify the number of parts to split the video into"
+          { "method": "sendMessage", "payload": { "text": "Send me a video file to get started." } }
+        ]
+      },
+      {
+        "send": {
+          "update": {
+            "update_id": 50,
+            "message": {
+              "message_id": 50,
+              "date": 0,
+              "chat": { "id": 1, "type": "private" },
+              "from": { "id": 1, "is_bot": false, "first_name": "Test" },
+              "video": {
+                "file_id": "vid_split1",
+                "file_unique_id": "uid_split1",
+                "file_size": 41943040,
+                "width": 1920,
+                "height": 1080,
+                "duration": 150
+              }
             }
           }
-        ],
-        "send": {
-          "callback": "split:start"
-        }
+        },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Got it — 40.0 MB received.\n\nPick an output resolution:" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:res:1080p" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Resolution set to 1080p.\n\nHow many parts should I split the video into?" } }
+        ]
+      },
+      {
+        "send": { "callback": "split:start" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "How many parts should I split the video into?" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:split:5" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Ready to process:\n\nResolution: 1080p\nParts: 5\n\nConfirm to start processing." } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:confirm" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Video processed and split successfully!" } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "split flow: no video uploaded shows empty state",
+    "steps": [
+      {
+        "send": { "callback": "split:start" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "No video uploaded yet. Tap Upload Video to start." } }
+        ]
       }
     ]
   }

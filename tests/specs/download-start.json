@@ -1,19 +1,89 @@
 [
   {
-    "name": "Download Parts",
+    "name": "download flow: upload, process, then download parts",
     "steps": [
       {
+        "send": { "callback": "upload:start" },
         "expect": [
-          {
-            "method": "sendMessage",
-            "payload": {
-              "text": "Provides download links or files for the split video parts and thumbnail"
+          { "method": "sendMessage", "payload": { "text": "Send me a video file to get started." } }
+        ]
+      },
+      {
+        "send": {
+          "update": {
+            "update_id": 60,
+            "message": {
+              "message_id": 60,
+              "date": 0,
+              "chat": { "id": 1, "type": "private" },
+              "from": { "id": 1, "is_bot": false, "first_name": "Test" },
+              "video": {
+                "file_id": "vid_dl1",
+                "file_unique_id": "uid_dl1",
+                "file_size": 20971520,
+                "width": 1280,
+                "height": 720,
+                "duration": 60
+              }
             }
           }
-        ],
-        "send": {
-          "callback": "download:start"
-        }
+        },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Got it — 20.0 MB received.\n\nPick an output resolution:" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:res:1080p" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Resolution set to 1080p.\n\nHow many parts should I split the video into?" } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:split:2" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Ready to process:\n\nResolution: 1080p\nParts: 2\n\nConfirm to start processing." } }
+        ]
+      },
+      {
+        "send": { "callback": "upload:confirm" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Video processed and split successfully!" } }
+        ]
+      },
+      {
+        "send": { "callback": "download:start" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Your video is ready!\n\nResolution: 1080p\nParts: 2\n\nTap a button to download:" } }
+        ]
+      },
+      {
+        "send": { "callback": "download:file:1" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Here is part 1 of your video." } }
+        ]
+      },
+      {
+        "send": { "callback": "download:file:2" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Here is part 2 of your video." } }
+        ]
+      },
+      {
+        "send": { "callback": "download:thumb" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Here is your video thumbnail." } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "download flow: no project shows empty state",
+    "steps": [
+      {
+        "send": { "callback": "download:start" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "No project ready yet. Upload a video first." } }
+        ]
       }
     ]
   }

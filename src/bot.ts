@@ -5,8 +5,21 @@ import type { StorageAdapter } from "grammy";
 // The per-chat session shape (ephemeral conversation state only). Extend as the
 // bot grows. Durable domain data must NOT live here — use the toolkit's
 // persistent storage (see AGENTS.md).
+export interface Preset {
+  name: string;
+  resolution: string;
+  splitCount: number;
+}
+
 export interface Session {
-  // example: step?: "awaiting_amount";
+  step?: string;
+  videoFileId?: string;
+  filename?: string;
+  resolution?: string;
+  splitCount?: number;
+  projectId?: string;
+  processed?: boolean;
+  presets?: Preset[];
 }
 
 export type Ctx = BotContext<Session>;
